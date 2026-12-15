@@ -315,8 +315,8 @@ describe("Game.requestNewHand", () => {
     expect(() => game.requestNewHand(players[0]!)).toThrow("Game has not started");
   });
 
-  it("replaces the whole hand and sits the player out", async () => {
-    const { game, others } = await withNewHands();
+  it("replaces the hand and keeps the player in the round", async () => {
+    const { game, others, events } = await withNewHands(3);
     const player = others[0]!;
     const before = new Set(player.hand.keys());
 
@@ -324,7 +324,21 @@ describe("Game.requestNewHand", () => {
 
     expect(player.hand.size).toBe(HAND_SIZE);
     expect([...player.hand.keys()].some((id) => before.has(id))).toBe(false);
-    expect(game.currentRound!.sittingOut).toContain(player.id);
+    expect(game.currentRound!.sittingOut).not.toContain(player.id);
+    expect(game.currentRound!.expectedPlayers).toContain(player);
+    expect(game.newHandsRemaining(player)).toBe(1);
+    expect(events.gameChanged).toHaveBeenLastCalledWith(expect.objectContaining({
+      players: expect.arrayContaining([expect.objectContaining({ id: player.id, newHandsRemaining: 1 })]),
+    }));
+
+    game.voteToSkip(player, false);
+    game.playCards(others[1]!, [[...others[1]!.hand.values()][0]!]);
+    vi.advanceTimersByTime(UNDO_WINDOW_MS);
+    expect(game.currentRound!.status).toBe(RoundStatus.WAITING_FOR_PLAYERS);
+    game.playCards(player, [[...player.hand.values()][0]!]);
+    vi.advanceTimersByTime(UNDO_WINDOW_MS);
+    expect(game.currentRound!.status).toBe(RoundStatus.SELECTING_WINNER);
+    expect(() => game.requestNewHand(player)).toThrow("Cannot swap hands in this phase");
     expect(game.newHandsRemaining(player)).toBe(1);
   });
 
@@ -332,35 +346,45 @@ describe("Game.requestNewHand", () => {
     const { game, others } = await withNewHands();
     const player = others[0]!;
     game.requestNewHand(player);
-    game.skipBlackCard();
     game.requestNewHand(player);
-    game.skipBlackCard();
     expect(() => game.requestNewHand(player)).toThrow("No new hands remaining");
   });
 
-  it("keeps the hand and the allowance when the round rejects the sit-out", async () => {
-    const { game, players } = await withNewHands();
+  it("keeps the hand and allowance when the czar tries to swap", async () => {
+    const { game } = await withNewHands();
     const czar = game.currentCardCzar!;
     const before = [...czar.hand.keys()];
 
-    expect(() => game.requestNewHand(czar)).toThrow("Card czar cannot sit out");
+    expect(() => game.requestNewHand(czar)).toThrow("Card czar cannot swap hands");
     expect([...czar.hand.keys()]).toEqual(before);
     expect(game.newHandsRemaining(czar)).toBe(2);
-    expect(players).toContain(czar);
   });
 
-  it("does not deal replacement cards to players who sat out", async () => {
+  it("rejects a swap after submitting until the play is undone", async () => {
     const { game, others } = await withNewHands();
-    const sitter = others[0]!;
-    game.requestNewHand(sitter);
-    const hand = [...sitter.hand.keys()];
-    others.slice(1).forEach((p) => game.playCards(p, [[...p.hand.values()][0]!]));
+    const player = others[0]!;
+    game.playCards(player, [[...player.hand.values()][0]!]);
+    const hand = [...player.hand.keys()];
+
+    expect(() => game.requestNewHand(player)).toThrow("Undo your play before swapping hands");
+    expect([...player.hand.keys()]).toEqual(hand);
+    expect(game.newHandsRemaining(player)).toBe(2);
+    game.undoPlay(player);
+    game.requestNewHand(player);
+    expect(player.hand.size).toBe(HAND_SIZE);
+  });
+
+  it("deals a replacement card next round after the player swaps and plays", async () => {
+    const { game, others } = await withNewHands();
+    const player = others[0]!;
+    game.requestNewHand(player);
+    others.forEach((p) => game.playCards(p, [[...p.hand.values()][0]!]));
     vi.advanceTimersByTime(UNDO_WINDOW_MS);
     const round = game.currentRound!;
     game.pickWinner(game.currentCardCzar!, Object.values(round.plays)[0]![0]!.id);
     vi.advanceTimersByTime(WINNER_DISPLAY_MS);
 
-    expect([...sitter.hand.keys()]).toEqual(hand);
+    expect(player.hand.size).toBe(HAND_SIZE);
   });
 });
 

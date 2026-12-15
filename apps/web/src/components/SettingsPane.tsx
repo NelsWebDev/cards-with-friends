@@ -113,7 +113,7 @@ const GeneralSettings = () => {
                     }))}
                 />
                 <NativeSelect label="New Hands Per Player"
-                    description="Sit out a round for a brand new hand (0 disables)"
+                    description="Swap your hand for new cards (0 disables)"
                     value={rules.newHandsPerGame.toString()}
                     disabled={gameStarted}
                     onChange={({currentTarget}) => setRule("newHandsPerGame", parseInt(currentTarget.value ?? "0"))}

@@ -182,7 +182,7 @@ const PlayCardButton = () => {
 export default RoundArea;
 
 const NewHandButton = () => {
-    const { isCardCzar, currentRound, players, requestNewHand } = useGame();
+    const { isCardCzar, currentRound, players, playedCards, requestNewHand } = useGame();
     const { user } = useAuth();
     const { showModal, closeModal } = useModal();
 
@@ -194,18 +194,18 @@ const NewHandButton = () => {
 
     const remaining = players.find((p) => p.id === user.id)?.newHandsRemaining ?? 0;
     if (remaining <= 0) return null;
-    const hasPlayed = (currentRound.plays[user.id]?.length ?? 0) > 0;
+    const hasPlayed = playedCards.length > 0 || user.id in currentRound.plays;
     const confirm = () => showModal({
         title: "Get a new hand?",
         element: (
             <Stack>
                 <Text>
-                    You will sit out this round and lose all of your current cards in exchange
-                    for an entirely new hand. This cannot be undone. You have {remaining} new
+                    You will lose all of your current cards in exchange for an entirely new
+                    hand and can still play this round. This cannot be undone. You have {remaining} new
                     hand{remaining === 1 ? "" : "s"} left this game.
                 </Text>
                 <Button color="red" onClick={() => { closeModal(); requestNewHand(); }}>
-                    Sit out and get new hand
+                    Get new hand
                 </Button>
                 <Button variant="default" onClick={closeModal}>Cancel</Button>
             </Stack>

@@ -97,6 +97,21 @@ export class GameRound {
     this.observer.roundChanged();
   }
 
+  assertCanSwapHand(player: GameUser) {
+    if (player.id === this.cardCzar.id) {
+      throw new Error("Card czar cannot swap hands");
+    }
+    if (this.status !== RoundStatus.WAITING_FOR_PLAYERS) {
+      throw new Error("Cannot swap hands in this phase");
+    }
+    if (this.sittingOutIds.has(player.id)) {
+      throw new Error("You are sitting out this round");
+    }
+    if (this.submissions.has(player.id)) {
+      throw new Error("Undo your play before swapping hands");
+    }
+  }
+
   assertCanSitOut(player: GameUser) {
     if (player.id === this.cardCzar.id) {
       throw new Error("Card czar cannot sit out");

@@ -165,13 +165,10 @@ export class Game {
     this.skipBlackCard();
   }
 
-  /**
-   * Swaps a player's whole hand for new cards in exchange for sitting out the
-   * current round. Limited to `rules.newHandsPerGame` per player per game (0 disables it).
-   */
+  /** Swaps a player's whole hand, up to `rules.newHandsPerGame` times per game (0 disables it). */
   requestNewHand(player: GameUser) {
     const round = this.requireRound();
-    round.assertCanSitOut(player);
+    round.assertCanSwapHand(player);
     if (this.newHandsRemaining(player) <= 0) {
       throw new Error("No new hands remaining");
     }
@@ -184,7 +181,7 @@ export class Game {
     });
     player.replaceHand(newCards);
     player.newHandsUsed++;
-    round.sitOut(player);
+    this.emitChange();
   }
 
   /** Throws away the current black card, returns everyone's submissions and starts a fresh round. */

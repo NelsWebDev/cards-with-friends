@@ -387,7 +387,11 @@ const GameServiceProvider = ({ children }: { children: ReactElement }) => {
         endGame,
         kickPlayer: (userId: string) => { mutate(KICK_PLAYER_MUTATION, { userId }); },
         undoPlay,
-        requestNewHand: () => { mutate(REQUEST_NEW_HAND_MUTATION); },
+        requestNewHand: () => {
+            mutate(REQUEST_NEW_HAND_MUTATION).then((result) => {
+                if (result?.requestNewHand) setSelectedWhiteCard(undefined);
+            });
+        },
         pickWinner,
         playSelectedCard,
         playedCards,
