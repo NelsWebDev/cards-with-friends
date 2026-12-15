@@ -19,7 +19,7 @@ const cardColors = (kind: Kind) =>
     : { background: "#fff", color: "#000", border: "1px solid #ccc" };
 
 const CardShell = ({ kind, children, footer }: { kind: Kind; children: React.ReactNode; footer: React.ReactNode }) => (
-  <Box style={{ ...cardColors(kind), borderRadius: 6, display: "flex", flexDirection: "column", minHeight: 200 }}>
+  <Box className="deck-card-editor" style={{ ...cardColors(kind), borderRadius: 14, display: "flex", flexDirection: "column", minHeight: 200 }}>
     <Box p="sm" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
       {children}
     </Box>

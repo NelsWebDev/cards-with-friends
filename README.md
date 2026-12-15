@@ -15,6 +15,8 @@ The server serves the web client and exposes GraphQL over HTTP at `/api/graphql`
 
 The current server setup uses one default room. See the [UML class and interaction diagrams](docs/architecture.md) for the main components and a typical update flow.
 
+On a phone, use the menu in the header to open settings, manage decks, or log out. Tap a card in your hand, then tap **Play Card**; the play controls remain with your hand as you scroll. Choose Auto, Light, Dark, or Purple on the sign-in screen or under Settings → My Settings.
+
 ## Requirements
 
 - Node.js compatible with the installed Vite and TypeScript versions

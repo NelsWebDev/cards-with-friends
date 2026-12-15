@@ -1,6 +1,6 @@
-import { Button, Checkbox, Group, Input, NativeSelect, ScrollArea, SimpleGrid, Table, Tabs, Text, Title } from "@mantine/core";
+import { Button, Checkbox, Input, NativeSelect, ScrollArea, SimpleGrid, Table, Tabs, Text, Title } from "@mantine/core";
 import { IconChevronDown, IconChevronRight, IconPlus, IconSearch, IconX } from "@tabler/icons-react";
-import { Fragment, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useAuth, useGame } from "../hooks";
 import PreferencesModal from "./PreferencesModal";
 
@@ -21,13 +21,7 @@ const displayDeckName = (name: string) => {
 const SettingsPane = ({ showMySettings = false }: { showMySettings?: boolean }) => {
 
     return (
-        <Tabs defaultValue={showMySettings ? "my" : "general"}
-            styles={{
-                tab: {
-                    background: "light-dark(inherit, var(--mantine-color-dark-3))",
-                }
-            }}
-        >
+        <Tabs defaultValue={showMySettings ? "my" : "general"} className="settings-tabs">
             <Tabs.List>
                 {showMySettings && <Tabs.Tab value="my">My Settings</Tabs.Tab>}
                 <Tabs.Tab value="general">
@@ -64,7 +58,7 @@ const GeneralSettings = () => {
     const { setRule, rules, gameStarted } = useGame();
     return (
         <>
-            <SimpleGrid cols={2}>
+            <SimpleGrid cols={{ base: 1, sm: 2 }}>
 
                 <Checkbox
                     disabled={gameStarted}
@@ -73,7 +67,7 @@ const GeneralSettings = () => {
                     disabled={gameStarted}
                     label="Cards With Multiple Answers" checked={rules.allowMultipleAnswerBlackCards} onChange={(e) => setRule("allowMultipleAnswerBlackCards", e.currentTarget.checked)} />
             </SimpleGrid>
-            <SimpleGrid cols={2} mt="md">
+            <SimpleGrid cols={{ base: 1, sm: 2 }} mt="md">
                 <NativeSelect label="Score Limit"
                     disabled={gameStarted}
                     value={rules.pointsToWin.toString()}
@@ -151,102 +145,48 @@ const DeckSettings = () => {
     ];
 
     return (
-        <Table highlightOnHover styles={{
-            tr: {
-                padding: "0",
-
-            },
-            td: {
-                padding: "2px",
-            }
-        }}>
-            <Table.Thead>
-                <Table.Tr>
-                    <Table.Th colSpan={2}>
-                        <Text fw="bold" style={{ fontSize: "1.2rem" }}>{gameStarted ? "Decks in Play" : "Decks Added"}</Text>
-                    </Table.Th>
-                </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
+        <div className="deck-settings">
+            <Title order={4}>{gameStarted ? "Decks in Play" : "Decks Added"}</Title>
+            <ScrollArea.Autosize mah={250} type="auto">
                 {cardDecks.length === 0 && (
-                    <Table.Tr>
-                        <Table.Td colSpan={2}>
-                            <Text>There are no decks added</Text>
-                        </Table.Td>
-                    </Table.Tr>
+                    <Text c="dimmed" size="sm" py="sm">There are no decks added</Text>
                 )}
-                <ScrollArea h={250}>
-                    {[...cardDecks].reverse().map((deck) => (
-                        <Table.Tr>
-                            <Table.Td key={deck.id} pl="sm">
-                                <Text>{deck.name}</Text>
-                            </Table.Td>
-                            {!gameStarted && (<Table.Td align="right" pr="xl">
-                                <Button
-                                    p="sm"
-                                    color="light-dark(var(--mantine-color-blue-6), var(--mantine-color-dark-4))"
-                                    onClick={() => removeDeck(deck.id)}>
-                                    <IconX />
-                                </Button>
-                            </Table.Td>)}
-                        </Table.Tr>
-                    ))}
-                </ScrollArea>
-                {!gameStarted && (
-                    <>
-
-                        <Table.Tr>
-                            <Table.Th colSpan={2}>
-                                <Text style={{ fontSize: "1.2rem" }} fw="bold">Available Decks</Text>
-                            </Table.Th>
-                        </Table.Tr>
-                        {(allAvailablelDecks.length > 6 || deckInput) && (<Table.Tr>
-                            <Table.Td colSpan={2}>
-                                <Input placeholder="Search Decks"
-                                    leftSection={<IconSearch />}
-                                    onChange={(e) => setDeckInput(e.currentTarget.value)} />
-                            </Table.Td>
-                        </Table.Tr>)}
-                        <ScrollArea h={250}>
-                            {availableSections.map(({ title, decks }) => {
-                                if (decks.length === 0) return null;
-                                // Searching expands every section so matches are visible
-                                const isSearching = Boolean(deckInput);
-                                const isOpen = isSearching || Boolean(openSections[title]);
-                                return (
-                                    <Fragment key={title}>
-                                        <Table.Tr
-                                            style={{ cursor: isSearching ? "default" : "pointer" }}
-                                            onClick={isSearching ? undefined : () => setOpenSections((prev) => ({ ...prev, [title]: !prev[title] }))}>
-                                            <Table.Th colSpan={2}>
-                                                <Group gap="xs">
-                                                    {!isSearching && (isOpen ? <IconChevronDown size={18} /> : <IconChevronRight size={18} />)}
-                                                    <Title order={4}>{title} ({decks.length})</Title>
-                                                </Group>
-                                            </Table.Th>
-                                        </Table.Tr>
-                                        {isOpen && decks.map((deck) => (
-                                            <Table.Tr key={deck.id}>
-                                                <Table.Td pl="sm">
-                                                    <Text>{displayDeckName(deck.name)}</Text>
-                                                </Table.Td>
-                                                <Table.Td align="right" pr="xl">
-                                                    <Button
-                                                        p='sm'
-                                                        color="light-dark(var(--mantine-color-blue-6), var(--mantine-color-dark-4))"
-                                                        onClick={() => addDeck(deck.id)}>
-                                                        <IconPlus />
-                                                    </Button>
-                                                </Table.Td>
-                                            </Table.Tr>
-                                        ))}
-                                    </Fragment>
-                                );
-                            })}
-                        </ScrollArea>
-                    </>)}
-            </Table.Tbody>
-        </Table>
+                {[...cardDecks].reverse().map((deck) => (
+                    <div className="deck-row" key={deck.id}>
+                        <Text>{deck.name}</Text>
+                        {!gameStarted && <Button p="sm" aria-label={`Remove ${deck.name}`} onClick={() => removeDeck(deck.id)}><IconX size={18} /></Button>}
+                    </div>
+                ))}
+            </ScrollArea.Autosize>
+            {!gameStarted && <>
+                <Title order={4} mt="lg" mb="sm">Available Decks</Title>
+                {(allAvailablelDecks.length > 6 || deckInput) && <Input placeholder="Search Decks" aria-label="Search decks"
+                    leftSection={<IconSearch size={18} />} value={deckInput}
+                    onChange={(e) => setDeckInput(e.currentTarget.value)} />}
+                <ScrollArea.Autosize mah={250} type="auto">
+                    {availableSections.map(({ title, decks }) => {
+                        if (decks.length === 0) return null;
+                        const isSearching = Boolean(deckInput);
+                        const isOpen = isSearching || Boolean(openSections[title]);
+                        return (
+                            <div key={title}>
+                                <button type="button" className="deck-section-toggle" aria-expanded={isOpen} disabled={isSearching}
+                                    onClick={() => setOpenSections((prev) => ({ ...prev, [title]: !prev[title] }))}>
+                                    {isOpen ? <IconChevronDown size={18} /> : <IconChevronRight size={18} />}
+                                    {title} ({decks.length})
+                                </button>
+                                {isOpen && decks.map((deck) => (
+                                    <div className="deck-row" key={deck.id}>
+                                        <Text>{displayDeckName(deck.name)}</Text>
+                                        <Button p="sm" aria-label={`Add ${deck.name}`} onClick={() => addDeck(deck.id)}><IconPlus size={18} /></Button>
+                                    </div>
+                                ))}
+                            </div>
+                        );
+                    })}
+                </ScrollArea.Autosize>
+            </>}
+        </div>
     )
 }
 
@@ -330,7 +270,7 @@ const ImportDeckSettings = () => {
           </a>
         </Text>
   
-        <SimpleGrid cols={2} mt="md">
+        <SimpleGrid cols={{ base: 1, sm: 2 }} mt="md">
           <Input
             placeholder="Deck ID"
             value={deckId}

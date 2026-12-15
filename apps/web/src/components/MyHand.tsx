@@ -1,94 +1,48 @@
-import { Accordion, Box, Center, Text } from "@mantine/core";
+import { Accordion, Text } from "@mantine/core";
 import { useAuth, useGame } from "../hooks";
 import WhiteCard from "./WhiteCard";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { RoundStatus } from "../types";
+import { NewHandButton, PlayCardButton } from "./RoundArea";
 
 const MyHand = () => {
-  const { myHand, currentRound, gameStarted, selectedWhiteCard,  playedCards } = useGame();
+  const { myHand, currentRound, gameStarted, selectedWhiteCard, playedCards } = useGame();
   const { user } = useAuth();
   const isCardCzar = currentRound?.cardCzarId === user?.id;
-  const [opened, setOpened] = useState(!isCardCzar);
+  const [handState, setHandState] = useState({ isCardCzar, opened: !isCardCzar });
+  const opened = handState.isCardCzar === isCardCzar ? handState.opened : !isCardCzar;
   const sittingOut = !!user && !!currentRound?.sittingOut.includes(user.id);
-  const playedCardIds = playedCards.map((card) => card.id);
+  const filteredHand = myHand.filter((card) => !playedCards.some((played) => played.id === card.id));
+  const canPlay = !isCardCzar && !sittingOut && currentRound?.status === RoundStatus.WAITING_FOR_PLAYERS;
 
-  const filteredHand = myHand.filter((card) => !playedCardIds.includes(card.id));
-
-
-  useEffect(() => {
-    setOpened(!isCardCzar);
-  }, [isCardCzar]);
-
-  if (!gameStarted) {
-    return null;
-  }
+  if (!gameStarted) return null;
 
   return (
-    <>
-
-      <Accordion
-        value={opened ? "hand" : null}
-        onChange={(value) => setOpened(value === "hand")}
-        chevronSize={40} // << make the caret/arrow bigger (default is 24)
-      >
+    <section className="surface hand-section">
+      <Accordion value={opened ? "hand" : null} onChange={(value) => setHandState({ isCardCzar, opened: value === "hand" })}>
         <Accordion.Item value="hand">
-          <Accordion.Control
-            styles={{
-              label: { fontSize: '1.5rem', fontWeight: 600 }, // << bigger, bolder title
-            }}
-          >
-            My Hand
+          <Accordion.Control>
+            <span className="eyebrow">YOUR CARDS</span>
+            <span className="hand-title">Your hand <span className="count-badge">{filteredHand.length}</span></span>
           </Accordion.Control>
           <Accordion.Panel>
-            <Box id="hand-container" style={{ position: 'relative' }}>
-              <Box className="hand" style={{ display: 'inline-block' }}>
-                {filteredHand.map((card) => (
-                  <WhiteCard
-                    key={card.id}
-                    data={card}
-                    selected={selectedWhiteCard?.id === card.id}
-                    animate={!isCardCzar && !sittingOut && currentRound?.status === RoundStatus.WAITING_FOR_PLAYERS}
-                    disabled={isCardCzar || sittingOut || currentRound?.status !== RoundStatus.WAITING_FOR_PLAYERS}
-                  />
-                ))}
-              </Box>
-
-              {isCardCzar && (
-                <>
-                  <Box
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      width: '100%',
-                      height: '100%',
-                      backgroundColor: 'rgba(0, 0, 0, 0.5)',
-                      zIndex: 1,
-                      opacity: 0.2,
-                    }}
-                  />
-                  <Center
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      width: '100%',
-                      height: '100%',
-                      zIndex: 2,
-                      pointerEvents: 'none',
-                    }}
-                  >
-                    <Text c="light-dark(black,white)" size="40px">
-                      You are the Card Czar
-                    </Text>
-                  </Center>
-                </>
-              )}
-            </Box>
+            <Text className="section-description">
+              {isCardCzar ? "You're judging this round. Sit back and let the answers come in."
+                : sittingOut ? "You're sitting out this round."
+                  : canPlay ? `Tap a card to select it${currentRound?.blackCard.pick && currentRound.blackCard.pick > 1 ? ` · ${playedCards.length} of ${currentRound.blackCard.pick} played` : ""}, then play it.`
+                    : "Your hand will be ready for the next round."}
+            </Text>
+            <div className="hand-actions"><PlayCardButton /><NewHandButton /></div>
+            <div className="hand-grid">
+              {filteredHand.map((card) => (
+                <WhiteCard key={card.id} data={card} selected={selectedWhiteCard?.id === card.id}
+                  disabled={!canPlay} />
+              ))}
+            </div>
           </Accordion.Panel>
         </Accordion.Item>
       </Accordion>
-    </>
+    </section>
   );
 };
 

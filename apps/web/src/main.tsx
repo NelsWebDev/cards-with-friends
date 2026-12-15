@@ -4,6 +4,7 @@ import App from './App.tsx'
 import { ColorSchemeScript, createTheme, MantineProvider } from '@mantine/core'
 import AuthServiceProvider from './providers/auth/AuthServiceProvider.tsx'
 import "@mantine/core/styles.css"
+import "./styles/app.css"
 import GameServiceProvider from './providers/GameServiceProvider.tsx'
 import ModalServiceProvider from './providers/ModalServiceProvider.tsx'
 import { ApolloProvider } from '@apollo/client/react'
@@ -31,9 +32,9 @@ export function Root() {
   const isPurpleTheme = themeOption === 'purple';
 
   const theme = createTheme({
-    fontFamily: 'Roboto, sans-serif',
+    fontFamily: 'Inter, system-ui, sans-serif',
     fontFamilyMonospace: 'Roboto Mono, monospace',
-    headings: { fontFamily: 'Roboto, sans-serif' },
+    headings: { fontFamily: 'Inter, system-ui, sans-serif' },
     ...(isPurpleTheme && {
       colors: {
         blue: [
@@ -62,52 +63,6 @@ export function Root() {
         ],
       },
     }),
-    components: {
-      Button: {
-        styles: {
-          root: {
-            backgroundColor: "light-dark(var(--mantine-color-blue-6), var(--mantine-color-blue-9))",
-          },
-        },
-      },
-      Card: {
-        styles: {
-          root: {
-            color: "light-dark(var(--mantine-color-black), var(--mantine-color-white))",
-          },
-        },
-      },
-      Modal: {
-        styles: {
-          root: {
-            body: {
-              backgroundColor: "light-dark(white, var(--mantine-color-dark-3)",
-              color: "light-dark(black, white)",
-            },
-            header: {
-              backgroundColor: "light-dark(white, var(--mantine-color-dark-3)",
-              color: "light-dark(black, white)",
-            },
-            title: {
-              fontSize: "4.5rem",
-              color: "light-dark(black, white)",
-            },
-          },
-        },
-      },
-      Title: {
-        styles: {
-          color: "light-dark(black, var(--mantine-color-white))",
-        },
-      },
-      Text: {
-        styles: {
-          root: {
-            color: "light-dark(black, var(--mantine-color-white))",
-          },
-        },
-      },
-    },
   });
 
   return (

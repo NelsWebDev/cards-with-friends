@@ -1,24 +1,61 @@
 .whiteCard {
-    height: 200px;
-    width: 200px;
-    user-select: none;
-    -moz-user-select: none;
-    transition: transform 150ms ease, box-shadow 150ms ease;
-    line-height: 1rem;
-    display: flex;                 
-    justify-content: center;       
-    align-items: center;           
-    text-align: center;            
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0.6rem;
+    width: 100%;
+    min-width: 0;
+    min-height: 190px;
+    padding: 1rem;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    background: #fff;
+    color: #222230;
+    box-shadow: 0 3px 12px rgb(23 24 40 / 8%);
+    text-align: left;
+    font: inherit;
+    font-size: 0.94rem;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
 
-    &.selected {
-        background-color: light-dark(var(--mantine-color-blue-6), var(--mantine-color-dark-8)) !important;
-        color: white !important;
-    }
+.whiteCard:disabled {
+    opacity: 1;
+    cursor: default;
+}
 
-    &.animate:hover {
-        transform: scale(1.35);
-        transform-origin: top left;
-        cursor: pointer;
-        z-index: 1000;
-    }
+.whiteCard:not(:disabled):hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgb(23 24 40 / 14%);
+}
+
+.whiteCard:focus-visible {
+    outline: 3px solid var(--mantine-color-blue-5);
+    outline-offset: 3px;
+}
+
+.selected {
+    border-color: var(--mantine-color-blue-5);
+    box-shadow: 0 0 0 2px var(--mantine-color-blue-5);
+}
+
+.owner {
+    color: var(--mantine-color-blue-7);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.image {
+    max-height: 150px;
+    object-fit: contain;
+}
+
+@media (max-width: 600px) {
+    .whiteCard { min-height: 155px; padding: 0.8rem; font-size: 0.875rem; }
 }

@@ -1,96 +1,45 @@
-import { Accordion, Card, Table, Text, Title } from "@mantine/core";
+import { Accordion } from "@mantine/core";
 import { useGame } from "../hooks";
 import { GameRound, RoundStatus, User } from "../types";
 
 const getPlayerState = (player: User, currentRound?: GameRound) => {
+  if (currentRound?.status === RoundStatus.SHOWING_WINNER && currentRound.winnerId === player.id) return "Winner!";
   if (player.isCardCzar && currentRound?.status !== RoundStatus.SHOWING_WINNER) {
-    return (
-      <Text fw="bold" display="inline">
-        {currentRound?.status === RoundStatus.SELECTING_WINNER ? "Voting..." : "Card Czar"}
-      </Text>
-    );
+    return currentRound?.status === RoundStatus.SELECTING_WINNER ? "Choosing" : "Card Czar";
   }
-
-  if (currentRound?.status === RoundStatus.SHOWING_WINNER && currentRound.winnerId === player.id) {
-    return (
-      <Text fw="bold" display="inline">
-        Winner!
-      </Text>
-    );
+  if (currentRound?.status === RoundStatus.WAITING_FOR_PLAYERS) {
+    if (currentRound.sittingOut.includes(player.id)) return "Sitting out";
+    return player.id in currentRound.plays ? "Played" : "Choosing";
   }
-
-  if (currentRound?.status !== RoundStatus.WAITING_FOR_PLAYERS) {
-    return "";
-  }
-
-  return !(player.id in currentRound.plays) ? (
-    <Text display="inline">Selecting...</Text>
-  ) : "";
+  return "";
 };
 
 const Scoreboard = () => {
   const { players, currentRound } = useGame();
 
   return (
-    <Card
-      style={{
-        position: "fixed",
-        bottom: 0,
-        left: 0,
-        width: "400px",
-        zIndex: 5,
-        maxHeight: "30vh",
-        backgroundColor: "light-dark(white, var(--mantine-color-dark-6))",
-        boxShadow: "none",
-        border: "none",
-        padding: 0,
-      }}
-    >
-      <Accordion
-        defaultValue="scoreboard"
-        variant="contained"
-        styles={{
-          item: { backgroundColor: "inherit" },
-          control: { backgroundColor: "inherit" },
-          panel: { backgroundColor: "inherit" },
-        }}
-      >
+    <aside className="surface scoreboard">
+      <Accordion defaultValue="scoreboard">
         <Accordion.Item value="scoreboard">
           <Accordion.Control>
-            <Title order={3}>Scoreboard</Title>
+            <span className="eyebrow">WHO'S PLAYING</span>
+            <span className="hand-title">Scoreboard <span className="count-badge">{players.length}</span></span>
           </Accordion.Control>
           <Accordion.Panel>
-            <div style={{ maxHeight: "20vh", overflowY: "auto" }}>
-              <Table
-                withColumnBorders={false}
-                striped={false}
-                highlightOnHover={false}
-                style={{
-                  backgroundColor: "inherit",
-                }}
-              >
-                <Table.Tbody>
-                  {players.map((player) => (
-                    <Table.Tr
-                      key={"scoreboard-" + player.id}
-                      style={{ backgroundColor: "inherit" }}
-                    >
-                      <Table.Td style={{ margin: 0, paddingTop: 0, paddingBottom: 0 }}>
-                        <Text fw="bold">{player.username}</Text>
-                        <Text fw="normal">{player.points} Points</Text>
-                      </Table.Td>
-                      <Table.Td align="right" valign="middle">
-                        <Text size="sm">{getPlayerState(player, currentRound)}</Text>
-                      </Table.Td>
-                    </Table.Tr>
-                  ))}
-                </Table.Tbody>
-              </Table>
+            {players.length === 0 && <p className="score-empty">Waiting for players to join.</p>}
+            <div className="player-list">
+              {players.map((player, index) => (
+                <div className="player-row" key={player.id}>
+                  <span className="player-avatar">{player.username.charAt(0).toUpperCase() || index + 1}</span>
+                  <span className="player-details"><strong>{player.username}</strong><small>{getPlayerState(player, currentRound)}</small></span>
+                  <span className="player-points"><strong>{player.points}</strong><small>PTS</small></span>
+                </div>
+              ))}
             </div>
           </Accordion.Panel>
         </Accordion.Item>
       </Accordion>
-    </Card>
+    </aside>
   );
 };
 

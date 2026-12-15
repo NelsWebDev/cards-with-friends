@@ -45,10 +45,11 @@ const AuthPage = () => {
   };
 
   return (
-    <Center mih="100vh" p="md">
-      <Card w={400} maw="100%" withBorder padding="xl">
+    <Center mih="100dvh" p="md" className="deck-auth">
+      <Card w={440} maw="100%" withBorder padding="xl" radius="xl">
         <form onSubmit={(e) => void submit(e)}>
           <Stack>
+            <span className="eyebrow">CARDS WITH FRIENDS · DECK STUDIO</span>
             <Title order={2}>{titles[mode]}</Title>
             <Text size="sm" c="dimmed">
               Deck accounts are separate from your in-game username.

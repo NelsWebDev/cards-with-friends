@@ -14,11 +14,11 @@ const ThemeSelector = (props?: Omit<SelectProps, "data" | "onChange" | "value">)
       }
       const { themeOption, setThemeOption } = themeContext;
       const { styles: propStyles, ...rest } = props || {};
-      const styles : SelectProps['styles'] = deepMerge({root: { width: "120px", }, section: { color: "white" }, input: { background: 'transparent', border: "none", color: "var(--mantine-color-white)", fontWeight: "bold" } }, propStyles);
+      const styles : SelectProps['styles'] = deepMerge({root: { width: "160px" } }, propStyles);
     return (
         <Select
                 leftSection={<IconPaletteFilled size={16} />}
-                rightSection={<IconChevronDown size={16} color="white"/>}
+                rightSection={<IconChevronDown size={16} />}
                 data={[
                   { value: 'auto', label: 'Auto' },
                   { value: 'light', label: 'Light' },
@@ -26,7 +26,7 @@ const ThemeSelector = (props?: Omit<SelectProps, "data" | "onChange" | "value">)
                   { value: 'purple', label: 'Purple' },
                 ]}
                 value={themeOption}
-                searchValue="Theme"
+                aria-label="Color theme"
                 onChange={(value) => {
                   if (value === "auto" || value === "light" || value === "dark") {
                     setThemeOption(value);

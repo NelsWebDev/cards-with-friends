@@ -1,92 +1,71 @@
 import { useState } from "react";
-import { Button, Group, Text, Container, Grid,  Title, Stack, Box } from "@mantine/core";
+import { Button, Text, Title, Stack } from "@mantine/core";
 import { useAuth, useGame, useModal } from "../hooks";
 import SettingsPane from "./SettingsPane";
 import BlackCard from "./BlackCard";
-import { CardState, RoundStatus } from "../types";
+import { RoundStatus } from "../types";
 import WhiteCard from "./WhiteCard";
 
 const RoundArea = () => {
-    const { gameStarted, currentRound, isCardCzar, selectedWhiteCard, } = useGame();
+    const { gameStarted, currentRound, isCardCzar, selectedWhiteCard, players } = useGame();
 
     if (!gameStarted) {
         return (
-            <Container>
-                <Title order={2}>Game Settings</Title>
+            <section className="surface lobby">
+                <span className="eyebrow">THE LOBBY</span>
+                <Title order={1}>Your game, your rules.</Title>
+                <Text className="section-description">Set the table, add your decks, and invite your friends. When everyone is ready, start the game.</Text>
                 <SettingsPane />
-            </Container>
+            </section>
         );
     }
 
+    const czar = players.find((player) => player.id === currentRound?.cardCzarId);
     return (
-        <Grid columns={12} grow mt="xl">
-            <Grid.Col span={3}>
-                <Stack gap="md">
-                    <BlackCard />
-                    <Group gap="xs" wrap="nowrap" w="350px">
-                        <PlayCardButton />
-                        <NewHandButton />
-                    </Group>
-                    <SelectWinnerButton />
-                    <ShareToDiscordButton />
-                </Stack>
-            </Grid.Col>
-            <Grid.Col span={9}>
-                <div
-                    style={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        gap: "0.5rem",
-                        alignItems: "flex-start"
-                    }}
-                >
-                    {currentRound &&
-                        Object.entries(currentRound.plays).map(([userId, cards]) => {
-                            return (
-                                <Box p="sm">
-                                    {cards.length === 0 && (
-                                        <WhiteCard
-                                        data={{
-                                            id: "",
-                                            deckIds: [],
-                                            text: "",
-                                            createdAt: new Date(),
-                                            updatedAt: new Date(),
-                                            isCustom: false,
-                                            state: CardState.IN_USE,
-                                        }}
-                                        />
-                                    )}
-
-                                    {
-                                        cards.map((card) => (
-                                            <WhiteCard
-                                                ownerId={currentRound.status === RoundStatus.SHOWING_WINNER ? userId : undefined}
-                                                key={card.id}
-                                                data={card}
-                                                selected={
-                                                    (selectedWhiteCard?.id === card.id && isCardCzar) ||
-                                                    currentRound?.winnerId === userId
-                                                }
-                                                disabled={
-                                                    !isCardCzar || currentRound.status !== RoundStatus.SELECTING_WINNER
-                                                }
-                                                animate={
-                                                    isCardCzar && currentRound.status === RoundStatus.SELECTING_WINNER
-                                                }
-                                            />
-                                        ))
-                                    }
-                                </Box>
-                            )
-                        }
-
-                        )}
+        <section className="round-section">
+            <div className="section-heading">
+                <div>
+                    <span className="eyebrow">GAME IN PROGRESS</span>
+                    <Title order={1}>The table</Title>
                 </div>
-            </Grid.Col>
-
-
-        </Grid>
+                <div className="czar-badge">{isCardCzar ? "You're the Card Czar" : `Card Czar: ${czar?.username ?? "—"}`}</div>
+            </div>
+            <div className="table-layout">
+                <BlackCard />
+                <div className="table-plays">
+                    <div className="subsection-heading">
+                        <div>
+                            <span className="eyebrow">THIS ROUND</span>
+                            <Title order={2}>Cards on the table</Title>
+                        </div>
+                        <span className="count-badge">{Object.keys(currentRound?.plays ?? {}).length} played</span>
+                    </div>
+                    <Text className="section-description">
+                        {currentRound?.status === RoundStatus.WAITING_FOR_PLAYERS
+                            ? "Waiting for everyone to play their cards."
+                            : currentRound?.status === RoundStatus.SELECTING_WINNER
+                                ? isCardCzar ? "Pick your favorite answer, then choose the winner." : "The Card Czar is choosing a winner."
+                                : "The winner is in!"}
+                    </Text>
+                    <div className="plays-grid">
+                        {currentRound && Object.entries(currentRound.plays).map(([userId, cards]) => (
+                            <div className="play-group" key={userId}>
+                                {cards.length === 0 ? <div className="card-placeholder">Card played</div> : cards.map((card) => (
+                                    <WhiteCard
+                                        ownerId={currentRound.status === RoundStatus.SHOWING_WINNER ? userId : undefined}
+                                        key={card.id}
+                                        data={card}
+                                        selected={(selectedWhiteCard?.id === card.id && isCardCzar) || currentRound.winnerId === userId}
+                                        disabled={!isCardCzar || currentRound.status !== RoundStatus.SELECTING_WINNER}
+                                    />
+                                ))}
+                            </div>
+                        ))}
+                    </div>
+                    <div className="table-actions"><SelectWinnerButton /><ShareToDiscordButton /></div>
+                </div>
+            </div>
+        </section>
     );
 };
 
@@ -100,7 +79,6 @@ const SelectWinnerButton = () => {
     return (
         <Button
             size="md"
-            w="350px"
             disabled={!selectedWhiteCard}
             onClick={() => {
                 if (selectedWhiteCard) {
@@ -126,7 +104,6 @@ const ShareToDiscordButton = () => {
     return (
         <Button
             size="md"
-            w="350px"
             loading={loading}
             disabled={sharedRoundId === currentRound.id}
             onClick={async () => {
@@ -141,7 +118,7 @@ const ShareToDiscordButton = () => {
     );
 };
 
-const PlayCardButton = () => {
+export const PlayCardButton = () => {
     const {
         selectedWhiteCard,
         playSelectedCard,
@@ -157,7 +134,7 @@ const PlayCardButton = () => {
     if(playedCards.length === currentRound.blackCard.pick) {
         return (
             <Button
-                size="sm"
+                size="md"
             style={{ flex: 1 }}
                 onClick={undoPlay}
                 c="white"
@@ -168,7 +145,7 @@ const PlayCardButton = () => {
     }
     return (
         <Button
-            size="sm"
+            size="md"
             style={{ flex: 1 }}
             disabled={!selectedWhiteCard}
             onClick={playSelectedCard}
@@ -181,7 +158,7 @@ const PlayCardButton = () => {
 
 export default RoundArea;
 
-const NewHandButton = () => {
+export const NewHandButton = () => {
     const { isCardCzar, currentRound, players, playedCards, requestNewHand } = useGame();
     const { user } = useAuth();
     const { showModal, closeModal } = useModal();
@@ -214,7 +191,7 @@ const NewHandButton = () => {
 
     return (
         <Button
-            size="sm"
+            size="md"
             style={{ flex: 1 }}
             c="white"
             disabled={hasPlayed}
