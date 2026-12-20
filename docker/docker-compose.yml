@@ -1,0 +1,29 @@
+services:
+  app:
+    image: nelswebdev/cards-with-friends:latest
+    env_file:
+      - .env
+    ports:
+      - "4000:3000"
+    depends_on:
+      - db
+    restart: unless-stopped
+ 
+  db:
+    image: postgres:18
+    env_file:
+      - .env
+    ports:
+      - "8181:8080"
+    volumes:
+      - ./postgres-data:/var/lib/postgresql/18/docker
+    restart: unless-stopped
+
+  pgmyadmin:
+    image: nelswebdev/pgmyadmin
+    env_file:
+      - .env
+    depends_on:
+      - db
+    restart: unless-stopped
+    network_mode: "service:db"
