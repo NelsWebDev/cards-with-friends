@@ -1,0 +1,22 @@
+name: Docker build and publish
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Log in to Docker Hub
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: printf '%s' "$DOCKERHUB_TOKEN" | docker login -u nelswebdev --password-stdin
+      - name: Build and push application image
+        run: |
+          docker build -f docker/Dockerfile -t nelswebdev/cards-with-friends:latest .
+          docker push nelswebdev/cards-with-friends:latest

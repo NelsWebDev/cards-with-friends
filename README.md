@@ -84,6 +84,16 @@ docker compose -f docker/docker-compose.yml up -d --build app
 
 Open [http://localhost:3000](http://localhost:3000). The app port is bound to localhost; adjust the Compose port mapping to expose it to other devices. The commands do not remove or reset the existing PostgreSQL data directory. Review migration requirements before applying them to an existing database; do not initialize an existing database as if it were empty. The layout preview is not included in the production image.
 
+To build and publish the app image, log in to Docker Hub as `nelswebdev` with `docker login`, then run:
+
+```sh
+pnpm docker:publish
+```
+
+This pushes `nelswebdev/cards-with-friends:latest`; pass a tag such as `pnpm docker:publish v2` to use another tag. The image is built for the current machine's architecture; publishing changes the specified remote tag.
+
+GitHub Actions builds and publishes `latest` on pushes to `main`. Configure a Docker Hub personal access token with write access as the repository Actions secret `DOCKERHUB_TOKEN`. The GitHub-hosted runner builds for `linux/amd64`.
+
 ## Useful commands
 
 | Command | Purpose |
@@ -91,6 +101,7 @@ Open [http://localhost:3000](http://localhost:3000). The app port is bound to lo
 | `pnpm dev` | Start the server and the Vite development client |
 | `pnpm dev:layout` | Start the standalone, hot-reloading layout preview |
 | `pnpm build` | Build the web client and server |
+| `pnpm docker:publish [tag]` | Build and push the production app image |
 | `pnpm start` | Build and start the production server |
 | `pnpm test` | Run the server unit tests |
 | `pnpm test:coverage` | Run server tests with coverage |

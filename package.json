@@ -18,6 +18,7 @@
     "import:cah": "pnpm --filter @repo/server import:cah",
     "import:custom": "pnpm --filter @repo/server import:custom",
     "build": "pnpm --filter @repo/web build && pnpm --filter @repo/server build",
+    "docker:publish": "sh -c 'if [ \"$#\" -gt 1 ] || { [ \"$#\" -eq 1 ] && [ -z \"$1\" ]; }; then echo \"Usage: pnpm docker:publish [tag]\" >&2; exit 1; fi; image=\"nelswebdev/cards-with-friends:${1:-latest}\"; docker build -f docker/Dockerfile -t \"$image\" . && docker push \"$image\"' --",
     "start": "pnpm build && pnpm --filter @repo/server start",
     "setup:hooks": "git config core.hooksPath .githooks"
   },
