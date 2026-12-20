@@ -3,7 +3,17 @@ name: Docker build and publish
 on:
   push:
     branches: [main]
-
+    paths-ignore:
+      - '**/.env'
+      - '**/.env.*'
+      - '**/node_modules/**'
+      - '**/dist/**'
+      - '**/build/**'
+      - 'apps/server/public/**'
+      - 'apps/server/src/prisma/generated/**'
+      - 'docker/postgres-data/**'
+      - 'coverage/**'
+      - '.turbo/**'
 permissions:
   contents: read
 
