@@ -68,6 +68,22 @@ Run `pnpm dev:layout` and open the local URL printed by Vite (normally [http://l
 
 Use the preview panel to switch between the lobby and round phases, choose 1–20 players and a player or Card Czar view, and reset local interactions. A one-player preview uses the Card Czar view. Collapse the panel to inspect the layout. Edit [`apps/web/src/preview/fixtures.ts`](apps/web/src/preview/fixtures.ts) to change players, scores, cards, rules, decks, or round plays; saving reloads the preview. Most game controls work locally for layout work, but server-dependent actions are unavailable and the preview does not simulate a complete game. The panel and fixtures are only enabled in this development mode.
 
+### Docker
+
+The Compose setup builds the production web client and server into one image and keeps PostgreSQL in its existing separate container. Create `docker/.env` with the PostgreSQL settings (`POSTGRES_USER`, `POSTGRES_PASSWORD`, and optionally `POSTGRES_DB`) and application settings from [`.env.example`](.env.example). Set `DATABASE_URL` to a PostgreSQL connection URL using `db` as the host and the matching database credentials (URL-encode special characters in the password); set a non-empty `GAME_PASSWORD` and a stable `JWT_SECRET`. PostgreSQL initialization variables apply only when its data directory is first created.
+
+From the repository root:
+
+```sh
+docker compose -f docker/docker-compose.yml up -d db
+docker compose -f docker/docker-compose.yml run --rm app pnpm exec prisma migrate deploy
+# Optional: import the bundled card packs.
+docker compose -f docker/docker-compose.yml run --rm app pnpm import:cah
+docker compose -f docker/docker-compose.yml up -d --build app
+```
+
+Open [http://localhost:3000](http://localhost:3000). The app port is bound to localhost; adjust the Compose port mapping to expose it to other devices. The commands do not remove or reset the existing PostgreSQL data directory. Review migration requirements before applying them to an existing database; do not initialize an existing database as if it were empty. The layout preview is not included in the production image.
+
 ## Useful commands
 
 | Command | Purpose |

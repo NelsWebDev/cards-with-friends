@@ -1,0 +1,12 @@
+.git
+**/node_modules
+**/dist
+**/build
+**/.env
+**/.env.*
+**/.DS_Store
+apps/server/public
+apps/server/src/prisma/generated
+docker/postgres-data
+coverage
+.turbo
