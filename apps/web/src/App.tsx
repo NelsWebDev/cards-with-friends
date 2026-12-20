@@ -4,10 +4,10 @@ import RoundArea from './components/RoundArea';
 import NotificationManager from './components/NotificationManager';
 import Scoreboard from './components/Scoreboard';
 
-function App() {
+function App({ notifications = true }: { notifications?: boolean }) {
   return (
     <>
-      <NotificationManager />
+      {notifications && <NotificationManager />}
       <HeaderMenu />
       <main className="game-layout">
         <div className="game-main">

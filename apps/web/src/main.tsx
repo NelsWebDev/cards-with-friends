@@ -1,4 +1,4 @@
-import { StrictMode, useState } from 'react'
+import { lazy, StrictMode, Suspense, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import { ColorSchemeScript, createTheme, MantineProvider } from '@mantine/core'
@@ -12,6 +12,10 @@ import { apolloClient } from './graphql/client.ts'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import DecksApp from './decks/DecksApp.tsx'
 import { ThemeOption, ThemeOptionContext } from './providers/Contexts.tsx'
+
+const LayoutPreview = import.meta.env.DEV && import.meta.env.MODE === 'layout'
+  ? lazy(() => import('./preview/LayoutPreview.tsx'))
+  : null;
 
 const themeOptionStorageKey = 'cwf-color-theme';
 
@@ -81,6 +85,7 @@ export function Root() {
           forceColorScheme={isPurpleTheme ? 'dark' : undefined}
         >
           <BrowserRouter>
+            {LayoutPreview ? <Suspense fallback={null}><LayoutPreview /></Suspense> : (
             <Routes>
               <Route path="/decks/*" element={<DecksApp />} />
               <Route
@@ -98,6 +103,7 @@ export function Root() {
                 }
               />
             </Routes>
+            )}
           </BrowserRouter>
         </MantineProvider>
       </ThemeOptionContext.Provider>

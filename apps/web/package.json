@@ -7,6 +7,7 @@
   "author": "Nels Romerdahl <7355705+NelsWebDev@users.noreply.github.com>",
   "scripts": {
     "dev": "vite",
+    "dev:layout": "vite --mode layout",
     "build": "vite build",
     "start": "pnpm build && node dist/index.js",
     "lint": "eslint .",

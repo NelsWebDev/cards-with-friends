@@ -62,11 +62,18 @@ On a phone, use the menu in the header to open settings, manage decks, or log ou
 
    Open [http://localhost:3000](http://localhost:3000). The server uses port `3000` by default; set `HTTP_PORT` to override it. At least three connected players are required to start a game.
 
+### Layout preview
+
+Run `pnpm dev:layout` and open the local URL printed by Vite (normally [http://localhost:5173](http://localhost:5173)). This separate, hot-reloading client renders the real game layout with local sample data; it needs no server, database, login, or other players and never changes a live game.
+
+Use the preview panel to switch between the lobby and round phases, choose 1–20 players and a player or Card Czar view, and reset local interactions. A one-player preview uses the Card Czar view. Collapse the panel to inspect the layout. Edit [`apps/web/src/preview/fixtures.ts`](apps/web/src/preview/fixtures.ts) to change players, scores, cards, rules, decks, or round plays; saving reloads the preview. Most game controls work locally for layout work, but server-dependent actions are unavailable and the preview does not simulate a complete game. The panel and fixtures are only enabled in this development mode.
+
 ## Useful commands
 
 | Command | Purpose |
 | --- | --- |
 | `pnpm dev` | Start the server and the Vite development client |
+| `pnpm dev:layout` | Start the standalone, hot-reloading layout preview |
 | `pnpm build` | Build the web client and server |
 | `pnpm start` | Build and start the production server |
 | `pnpm test` | Run the server unit tests |
